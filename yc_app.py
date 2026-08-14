@@ -342,9 +342,9 @@ CHECKLIST = """
 # 세션 스테이트
 # ---------------------------------------------------------
 defaults = {
-    "sname": "", "sid": "", "my_class": "", "my_week": "",
+    "sname": "", "sid": "", "my_class": "",
     "stage": "login", "phase": None,
-    "sess_class": None, "sess_week": None, "sess_round": None,
+    "sess_class": None, "sess_round": None,
     "voted_round": None, "my_read": None, "my_pred": None, "my_conf": None,
 }
 for k, v in defaults.items():
@@ -356,7 +356,6 @@ def refresh_phase():
     s = read_session()
     st.session_state.phase = s.get("phase", "waiting")
     st.session_state.sess_class = s.get("class_name")
-    st.session_state.sess_week = s.get("week")
     st.session_state.sess_round = s.get("round_key")
 
 
@@ -374,7 +373,6 @@ with tab1:
 
     phase = st.session_state.phase
     sess_class = st.session_state.sess_class
-    sess_week = st.session_state.sess_week
     sess_round = st.session_state.sess_round
 
     # ---------- 교수 설정 전 ----------
@@ -386,7 +384,7 @@ with tab1:
 
     # ---------- 로그인 ----------
     elif st.session_state.stage == "login":
-        st.success(f"**{sess_class}** · {sess_week} 수업이 열렸습니다.")
+        st.success(f"**{sess_class}** 수업이 열렸습니다.")
         c1, c2 = st.columns(2)
         name = c1.text_input("이름")
         sid = c2.text_input("학번")
@@ -396,7 +394,7 @@ with tab1:
             else:
                 try:
                     supabase.table("yc_students").upsert({
-                        "subject": sess_class, "week": sess_week,
+                        "subject": sess_class, "week": WEEK,
                         "student_id": sid, "student_name": name,
                     }, on_conflict="subject,week,student_id").execute()
                 except Exception:
@@ -404,13 +402,12 @@ with tab1:
                 st.session_state.sname = name
                 st.session_state.sid = sid
                 st.session_state.my_class = sess_class
-                st.session_state.my_week = sess_week
                 st.session_state.stage = "in"
                 st.rerun()
 
     # ---------- 참여 중 ----------
     else:
-        st.caption(f"🎓 {st.session_state.sname}님 | {st.session_state.my_class} · {st.session_state.my_week}")
+        st.caption(f"🎓 {st.session_state.sname}님 | {st.session_state.my_class}")
         rd = ROUNDS.get(sess_round) if sess_round else None
 
         # (1) 대기
@@ -465,7 +462,7 @@ with tab1:
                         try:
                             supabase.table("yc_votes").upsert({
                                 "subject": st.session_state.my_class,
-                                "week": st.session_state.my_week,
+                                "week": WEEK,
                                 "round_key": sess_round,
                                 "student_id": st.session_state.sid,
                                 "student_name": st.session_state.sname,

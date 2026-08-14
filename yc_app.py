@@ -15,7 +15,7 @@ CLASS_LIST = [
     "숙대 재무설계2_001",
     "숙대 재무설계2_002",
 ]
-DEFAULT_WEEK = 10
+WEEK = "10주차"   # 주차 표기 (DB 기록용). 학기마다 이 줄만 바꾸시면 됩니다.
 
 TENORS = ["3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "30Y"]
 
@@ -46,11 +46,12 @@ ROUNDS = {
     # -----------------------------------------------------
     "R1": {
         "label": "R1 · 2000년 7월 (규칙대로 · 8개월 뒤 침체)",
+        "period": "2000년 7월",
         "curve": [6.14, 6.27, 6.08, 6.34, 6.28, 6.18, 6.22, 6.05, 5.85],
         "context": [
             ("정책금리", "6.50%", "직전까지 연속 인상"),
             ("실업률", "4.0%", "완전고용에 가까운 수준"),
-            ("소비자물가", "3.7%", "유가 상승 반영"),
+            ("소비자물가", "3.7%", "1년 전보다 높아진 상태"),
         ],
         "ans": "예",
         "nber": (
@@ -71,11 +72,12 @@ ROUNDS = {
     # -----------------------------------------------------
     "R2": {
         "label": "R2 · 2006년 8월 (시차의 함정 · 16개월 뒤 침체)",
+        "period": "2006년 8월",
         "curve": [5.09, 5.17, 5.08, 4.90, 4.85, 4.82, 4.83, 4.88, 5.00],
         "context": [
             ("정책금리", "5.25%", "2년간 17차례 인상 직후"),
             ("실업률", "4.7%", "낮은 수준 유지"),
-            ("소비자물가", "3.8%", "유가 상승이 반영됨"),
+            ("소비자물가", "3.8%", "1년 전과 비슷한 수준"),
         ],
         "ans": "아니오",
         "nber": (
@@ -103,11 +105,12 @@ ROUNDS = {
     # -----------------------------------------------------
     "R3": {
         "label": "R3 · 1998년 9월 (규칙 예외 · 역전이 아니었던 사례)",
+        "period": "1998년 9월",
         "curve": [4.74, 4.81, 4.71, 4.67, 4.62, 4.62, 4.76, 4.81, 5.20],
         "context": [
             ("정책금리", "5.25%", "곧 인하가 단행됨"),
             ("실업률", "4.5%", "안정적"),
-            ("소비자물가", "1.5%", "매우 낮은 수준"),
+            ("소비자물가", "1.5%", "1년 전보다 낮아진 상태"),
         ],
         "ans": "아니오",
         "nber": (
@@ -135,11 +138,12 @@ ROUNDS = {
     # -----------------------------------------------------
     "R4": {
         "label": "R4 · 2019년 6월 (맞았지만 이유가 달랐다 · 8개월 뒤)",
+        "period": "2019년 6월",
         "curve": [2.22, 2.17, 2.00, 1.81, 1.78, 1.83, 1.95, 2.07, 2.57],
         "context": [
             ("정책금리", "2.25~2.50%", "곧 인하로 전환"),
             ("실업률", "3.6%", "50년 만의 최저 수준"),
-            ("소비자물가", "1.6%", "목표치 아래"),
+            ("소비자물가", "1.6%", "1년 전보다 낮아진 상태"),
         ],
         "ans": "예",
         "nber": (
@@ -166,11 +170,12 @@ ROUNDS = {
     # -----------------------------------------------------
     "R5": {
         "label": "R5 · 2022년 11월 (역대 최장 역전 · 침체 없음)",
+        "period": "2022년 11월",
         "curve": [4.32, 4.61, 4.73, 4.50, 4.34, 4.06, 3.99, 3.89, 4.00],
         "context": [
             ("정책금리", "3.75~4.00%", "가파른 인상이 진행 중"),
             ("실업률", "3.6%", "역사적 저점 부근"),
-            ("소비자물가", "7.1%", "9%대에서 둔화되기 시작"),
+            ("소비자물가", "7.1%", "정점 9%대에서 내려오는 중"),
         ],
         "ans": "아니오",
         "nber": (
@@ -196,11 +201,13 @@ ROUNDS = {
     # ★ 현재 라운드 — 수업 당일 수치로 갱신하시면 좋습니다 (FRED T10Y3M 등)
     "R6": {
         "label": "R6 · 현재 (2026년 7월 · 정답 없음)",
+        "period": "2026년 7월 (현재)",
         "curve": [3.87, 4.00, 4.05, 4.22, 4.26, 4.33, 4.46, 4.60, 5.10],
         "context": [
             ("10년−3개월", "+0.73%p", "플러스 유지"),
             ("정책금리", "3%대 후반", "인하 사이클 이후 안정"),
-            ("직전 역전", "25개월간 지속", "결과는 침체 없음"),
+            # ↓ 수업 전 최신 물가 수치로 갱신하시면 좋습니다
+            ("소비자물가", "수업 전 갱신", "방향도 함께 적어주세요"),
         ],
         "ans": None,
         "nber": (
@@ -281,9 +288,9 @@ def read_session():
     return {"class_name": None, "week": None, "phase": "waiting", "round_key": None}
 
 
-def write_session(class_name, week, phase, round_key):
+def write_session(class_name, phase, round_key):
     supabase.table("yc_session").upsert({
-        "id": 1, "class_name": class_name, "week": week,
+        "id": 1, "class_name": class_name, "week": WEEK,
         "phase": phase, "round_key": round_key,
         "updated_at": datetime.now(timezone(timedelta(hours=9))).isoformat(),
     }, on_conflict="id").execute()
@@ -321,12 +328,13 @@ CHECKLIST = """
 **판단 체크리스트** — 아래 네 가지를 순서대로 확인하십시오.
 
 1. **진짜 역전인가, 그냥 평탄한가?** 이 실습은 10년 − 3개월을 기준으로 삼습니다.
-   같은 곡선이라도 10년 − 2년으로 보면 답이 달라질 수 있으니, 어떤 조합을 보는지 늘 확인하십시오.
-2. **왼쪽 끝(정책금리)의 절대 수준이 높은가?** 같은 역전이라도 정책금리가 5%대일 때와
-   2%대일 때는 경제를 짓누르는 힘이 다릅니다.
-3. **물가가 오르는 중인가, 꺾이는 중인가?** 오르는 중이면 긴축이 더 갈 수 있고,
-   꺾이는 중이면 곧 완화로 돌아설 수 있습니다.
-4. **실업률이 매우 낮은가?** 낮다면 이미 경기 사이클 후반일 가능성이 큽니다.
+   같은 곡선이라도 10년 − 2년으로 보면 답이 달라질 수 있으니, 두 값을 모두 확인하십시오.
+2. **역전의 폭이 얼마나 깊은가?** −0.05%p와 −1.5%p는 같은 '역전'이라도 무게가 다릅니다.
+3. **정책금리 수준이 높은가?** 아래 참고 지표에 나옵니다. 같은 역전이라도 정책금리가
+   5%대일 때와 2%대일 때는 경제를 짓누르는 힘이 다릅니다.
+4. **물가와 실업률은 어떤 상태인가?** 참고 지표의 설명줄에 방향이 적혀 있습니다.
+   물가가 오르는 중이면 긴축이 더 갈 수 있고, 꺾이는 중이면 곧 완화로 돌아설 수 있습니다.
+   실업률이 매우 낮다면 이미 사이클 후반일 가능성이 큽니다.
 """
 
 
@@ -475,6 +483,9 @@ with tab1:
 
         # (3) 정답 공개
         elif phase == "reveal":
+            st.markdown(f"## 📅 방금 보신 곡선은 **{rd['period']}** 입니다")
+            st.divider()
+
             correct_read = read_answer(rd["curve"])
             my_read = st.session_state.get("my_read")
             my_pred = st.session_state.get("my_pred")
@@ -536,27 +547,25 @@ with tab2:
     if pw == ADMIN_PASSWORD:
         st.success("관리자 모드 활성화")
         cur = read_session()
-        cur_class, cur_week = cur.get("class_name"), cur.get("week")
+        cur_class = cur.get("class_name")
         cur_phase, cur_round = cur.get("phase", "waiting"), cur.get("round_key")
 
         labels = {"waiting": "⚪ 설정 전", "lobby": "🟡 로그인 받는 중",
                   "voting": "🔵 투표 진행 중", "reveal": "🟢 정답 공개됨"}
         st.caption("현재 상태 : " + labels.get(cur_phase, cur_phase)
-                   + (f"  ·  {cur_class} {cur_week}" if cur_class else "")
+                   + (f"  ·  {cur_class}" if cur_class else "")
                    + (f"  ·  {cur_round}" if cur_round else ""))
         st.divider()
 
         # ---------- 1. 과목 설정 ----------
         st.subheader("1️⃣ 과목 설정")
-        c1, c2, c3 = st.columns([3, 1, 1.6])
+        c1, c2 = st.columns([3.4, 1.6])
         sel_class = c1.selectbox("과목", CLASS_LIST,
                                  index=CLASS_LIST.index(cur_class) if cur_class in CLASS_LIST else 0)
-        wk = str(cur_week).replace("주차", "") if cur_week else ""
-        sel_week_no = c2.number_input("주차", 1, 16, int(wk) if wk.isdigit() else DEFAULT_WEEK)
-        sel_week = f"{sel_week_no}주차"
-        c3.write("")
-        if c3.button("📢 이 과목으로 열기", use_container_width=True):
-            write_session(sel_class, sel_week, "lobby", None)
+        c2.write("")
+        c2.write("")
+        if c2.button("📢 이 과목으로 열기", use_container_width=True):
+            write_session(sel_class, "lobby", None)
             st.rerun()
 
         st.divider()
@@ -569,7 +578,7 @@ with tab2:
             if st.button("🔄 로그인 학생 수 새로고침"):
                 try:
                     r = supabase.table("yc_students").select("student_id")\
-                        .eq("subject", cur_class).eq("week", cur_week).execute()
+                        .eq("subject", cur_class).eq("week", WEEK).execute()
                     st.session_state.n_logged = len(r.data)
                 except Exception:
                     st.session_state.n_logged = None
@@ -581,32 +590,39 @@ with tab2:
 
             # ---------- 3. 라운드 진행 ----------
             st.subheader("3️⃣ 라운드 진행")
+            st.caption("🖥️ 이 화면은 교실에 띄워도 됩니다. 시점과 정답은 감춰져 있습니다.")
+
             keys = list(ROUNDS.keys())
             sel_round = st.selectbox(
                 "라운드 선택", keys,
                 index=keys.index(cur_round) if cur_round in keys else 0,
-                format_func=lambda k: ROUNDS[k]["label"]
+                format_func=lambda k: f"라운드 {keys.index(k) + 1}"
             )
             rsel = ROUNDS[sel_round]
-            st.caption(f"1단 정답(역전 여부) : **{read_answer(rsel['curve'])}**"
-                       + ("  ·  2단 정답 : 없음" if rsel["ans"] is None
-                          else f"  ·  2단 정답(1년 내 침체) : **{rsel['ans']}**"))
 
             b1, b2 = st.columns(2)
             if b1.button("🗳️ 투표 시작", type="primary", use_container_width=True):
-                write_session(cur_class, cur_week, "voting", sel_round)
+                write_session(cur_class, "voting", sel_round)
                 st.success("투표가 열렸습니다. 학생들에게 새로고침을 안내해주세요.")
                 st.rerun()
             if b2.button("📢 정답 공개", use_container_width=True):
-                write_session(cur_class, cur_week, "reveal", sel_round)
+                write_session(cur_class, "reveal", sel_round)
                 st.rerun()
 
-            with st.expander("이 라운드 화면 미리보기 (해설 포함)"):
-                render_round(rsel)
-                st.markdown("---")
-                st.markdown(rsel["reveal"])
-                st.markdown("---")
-                st.markdown(rsel["nber"])
+            # 정답·시점은 명시적으로 켤 때만 보이도록
+            if st.checkbox("🔒 시점과 정답 보기 — 교실 화면에 띄우지 마세요"):
+                st.warning(
+                    f"**{rsel['period']}**  ·  "
+                    f"1단 정답 : **{read_answer(rsel['curve'])}**  ·  "
+                    + ("2단 정답 : **없음**" if rsel["ans"] is None
+                       else f"2단 정답 : **{rsel['ans']}**")
+                )
+                with st.expander("해설 전문 보기"):
+                    render_round(rsel)
+                    st.markdown("---")
+                    st.markdown(rsel["reveal"])
+                    st.markdown("---")
+                    st.markdown(rsel["nber"])
 
             st.divider()
 
@@ -618,13 +634,13 @@ with tab2:
             if st.session_state.get("show_res"):
                 try:
                     ls = supabase.table("yc_students").select("student_id")\
-                        .eq("subject", cur_class).eq("week", cur_week).execute()
+                        .eq("subject", cur_class).eq("week", WEEK).execute()
                     n_login = len(ls.data)
                 except Exception:
                     n_login = 0
                 try:
                     vs = supabase.table("yc_votes").select("*")\
-                        .eq("subject", cur_class).eq("week", cur_week).execute()
+                        .eq("subject", cur_class).eq("week", WEEK).execute()
                     allv = pd.DataFrame(vs.data)
                 except Exception:
                     allv = pd.DataFrame()
@@ -738,18 +754,47 @@ with tab2:
                     st.download_button(
                         "📥 원자료 CSV",
                         data=allv.to_csv(index=False).encode("utf-8-sig"),
-                        file_name=f"{cur_class}_{cur_week}_금리역전.csv",
+                        file_name=f"{cur_class}_{WEEK}_금리역전.csv",
                         mime="text/csv"
                     )
 
             st.divider()
-            with st.expander("⚙️ 수업 종료"):
-                st.caption("학생 화면이 대기 상태로 돌아갑니다. 응답 기록은 삭제되지 않습니다.")
-                if st.button("수업 종료 (대기 상태로)"):
-                    write_session(None, None, "waiting", None)
+
+            # ---------- 5. 정리 ----------
+            st.subheader("5️⃣ 수업 종료 및 기록 관리")
+
+            e1, e2 = st.columns(2)
+            with e1:
+                st.markdown("**수업 종료**")
+                st.caption("학생 화면이 대기 상태로 돌아갑니다. 기록은 그대로 남습니다.")
+                if st.button("⏹️ 수업 종료 (대기 상태로)", use_container_width=True):
+                    write_session(None, "waiting", None)
                     st.session_state.show_res = False
                     st.session_state.n_logged = None
                     st.rerun()
+
+            with e2:
+                st.markdown("**응답 기록 삭제**")
+                st.caption(f"[{cur_class}]의 투표와 로그인 기록을 모두 지웁니다. "
+                           "리허설 후 정리하거나 같은 과목을 다시 진행할 때 쓰세요.")
+                with st.expander("🗑️ 삭제하기"):
+                    st.error("되돌릴 수 없습니다. 필요하면 먼저 CSV를 내려받으세요.")
+                    confirm = st.text_input("삭제하려면 아래에 **삭제**라고 입력하세요",
+                                            key="del_confirm")
+                    if st.button("영구 삭제 실행", type="primary",
+                                 disabled=(confirm != "삭제"), use_container_width=True):
+                        try:
+                            supabase.table("yc_votes").delete()\
+                                .eq("subject", cur_class).eq("week", WEEK).execute()
+                            supabase.table("yc_students").delete()\
+                                .eq("subject", cur_class).eq("week", WEEK).execute()
+                            st.session_state.show_res = False
+                            st.session_state.n_logged = None
+                            st.success(f"[{cur_class}]의 기록을 모두 삭제했습니다.")
+                        except Exception as e:
+                            st.error(f"삭제 실패: {e}")
+
+                st.caption("※ 학생 기기에서도 다시 참여하려면 브라우저를 새로고침해야 합니다.")
 
     elif pw:
         st.error("비밀번호 불일치")
